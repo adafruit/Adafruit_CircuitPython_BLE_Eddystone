@@ -77,6 +77,10 @@ class _EncodedEddystoneUrl(EddystoneFrameBytes):
             code = bytes(chr(code), "ascii")
             short_url = short_url.replace(subst, code)
 
+        # The Eddystone-URL frame allows one scheme byte and up to 17 more bytes.
+        if len(short_url) > 18:
+            raise ValueError("Eddystone URL exceeds 18 bytes after encoding")
+
         super().__set__(obj, short_url)
 
 
@@ -92,7 +96,8 @@ class EddystoneURL(EddystoneAdvertisement):
     """TX power in dBm"""
 
     url = _EncodedEddystoneUrl(offset=1)
-    """Target url"""
+    """Target URL. Setting a URL that exceeds 18 bytes after encoding, including
+    the scheme byte, raises ``ValueError``."""
 
     def __init__(self, url: Optional[str] = None, *, tx_power: int = 0) -> None:
         super().__init__(minimum_size=1)
